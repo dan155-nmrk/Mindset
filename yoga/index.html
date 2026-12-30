@@ -112,7 +112,7 @@ const DAY=86400000;
 function dn(s){const p=s.split('-').map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/DAY);}
 function ds(n){return new Date(n*DAY).toISOString().slice(0,10);}
 function weekStart(D){return D-((D+3)%7);}
-function defaultSettings(){return{mode:'daily',weekGoal:4,minMinutes:10};}
+function defaultSettings(){return{mode:'daily',weekGoal:4,minMinutes:10,jollyPerYear:5};}
 const LEVELS=[
  {d:0,w:0,n:"IL TAPPETINO",note:"Il tappetino è steso. Il primo passo è già presentarsi."},
  {d:3,w:1,n:"IL RESPIRO",note:"Hai iniziato a respirare con attenzione. Bastano pochi minuti per cambiare il ritmo della giornata."},
@@ -129,21 +129,26 @@ function compute(S,todayStr){
   for(const s of S.sessions){const k=dn(s.date);mins[k]=(mins[k]||0)+s.min;totalMin+=s.min;}
   const ok=k=>(mins[k]||0)>=st.minMinutes-EPS;
   const okDays=Object.keys(mins).map(Number).filter(ok).sort((a,b)=>a-b);
-  const wk={};okDays.forEach(k=>{const w=weekStart(k);wk[w]=(wk[w]||0)+1;});
+  const jd=new Set((S.jollies||[]).map(j=>dn(j.date))),isJ=k=>jd.has(k);
+  const wkDays=[...new Set([...okDays,...jd])];
+  const wk={};wkDays.forEach(k=>{const w=weekStart(k);wk[w]=(wk[w]||0)+1;});
   const qual=w=>(wk[w]||0)>=st.weekGoal;
   const qualWeeks=Object.keys(wk).map(Number).filter(qual).sort((a,b)=>a-b);
   const runs=(arr,step)=>{let best=0,cur=0,prev=null;for(const x of arr){cur=(prev!==null&&x-prev===step)?cur+1:1;prev=x;if(cur>best)best=cur;}return best;};
-  let dStreak=0;{let k=ok(t)?t:t-1;while(ok(k)){dStreak++;k--;}}
+  let dStreak=0;{let k=(ok(t)||isJ(t))?t:t-1,g=0;while((ok(k)||isJ(k))&&g++<20000){if(ok(k))dStreak++;k--;}}
+  let dBest=0;{const all=[...okDays,...jd].filter(k=>k<=t);if(all.length){let c=0;for(let k=Math.min(...all);k<=t;k++){if(ok(k)){c++;if(c>dBest)dBest=c;}else if(!isJ(k))c=0;}}}
   let wStreak=0;{const cw=weekStart(t);let w=qual(cw)?cw:cw-7;while(qual(w)){wStreak++;w-=7;}}
   const daily=st.mode==='daily';
   const n=daily?dStreak:wStreak;
-  const best=Math.max(daily?runs(okDays,1):runs(qualWeeks,7),n);
+  const best=Math.max(daily?dBest:runs(qualWeeks,7),n);
   let lvlIdx=0;for(let i=0;i<LEVELS.length;i++)if(n>=(daily?LEVELS[i].d:LEVELS[i].w))lvlIdx=i;
   const cw=weekStart(t),dots=[];
-  for(let i=0;i<7;i++){const k=cw+i;dots.push({on:ok(k),today:k===t,future:k>t,min:mins[k]||0});}
+  for(let i=0;i<7;i++){const k=cw+i;dots.push({on:ok(k),j:isJ(k)&&!ok(k),today:k===t,future:k>t,min:mins[k]||0});}
   return{daily,n,best,lvlIdx,doneToday:ok(t),todayMin:mins[t]||0,weekCount:wk[cw]||0,dots,
     totalSessions:S.sessions.length,totalMin,dStreak,wStreak,
-    risk:daily&&!ok(t)&&dStreak>0};
+    risk:daily&&!ok(t)&&!isJ(t)&&dStreak>0,jollyToday:isJ(t)&&!ok(t),
+    jollyUsed:(S.jollies||[]).filter(j=>dn(j.date)>t-365).length,
+    jollyLeft:Math.max(0,st.jollyPerYear-(S.jollies||[]).filter(j=>dn(j.date)>t-365).length)};
 }
 // ENGINE-END
 
@@ -155,7 +160,7 @@ const $=s=>document.querySelector(s);
 
 function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r));}catch(e){}return null;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function migrate(o){if(!o)return null;o.settings=Object.assign(defaultSettings(),o.settings||{});o.sessions=o.sessions||[];o.seenLevel=o.seenLevel||0;o.lastType=o.lastType||TYPES[0];return o;}
+function migrate(o){if(!o)return null;o.settings=Object.assign(defaultSettings(),o.settings||{});o.sessions=o.sessions||[];o.jollies=o.jollies||[];o.seenLevel=o.seenLevel||0;o.lastType=o.lastType||TYPES[0];return o;}
 function todayStr(){const d=new Date();d.setHours(d.getHours()-4);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const WD=['dom','lun','mar','mer','gio','ven','sab'];
 function fmtDate(s){const n=dn(s),d=new Date(n*DAY);return WD[d.getUTCDay()]+' '+String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');}
@@ -185,7 +190,7 @@ function onboarding(){
 }
 function startApp(){
   const m=Math.round(num($('#o_min').value));
-  S={v:1,sessions:[],settings:defaultSettings(),seenLevel:0,lastType:TYPES[0]};
+  S={v:1,sessions:[],jollies:[],settings:defaultSettings(),seenLevel:0,lastType:TYPES[0]};
   if(m>=1&&m<=240)S.settings.minMinutes=m;
   save();render();
 }
@@ -201,13 +206,14 @@ function render(){
   let status;
   if(C.daily){
     if(C.doneToday)status='<div class="st done"><div class="t">🌿 Pratica di oggi fatta</div><div class="d">'+fmtMin(C.todayMin)+' di yoga oggi. La serie è salva fino a domani.</div></div>';
+    else if(C.jollyToday)status='<div class="st"><div class="t">🛟 Giorno jolly</div><div class="d">Oggi riposi senza pensieri: la serie è in pausa, non si rompe.</div></div>';
     else if(C.risk)status='<div class="st risk"><div class="t">Oggi tocca a te</div><div class="d">Fai almeno '+st.minMinutes+' minuti per tenere la serie di '+C.n+' '+(C.n===1?'giorno':'giorni')+'.</div></div>';
     else status='<div class="st"><div class="t">Si riparte da qui</div><div class="d">Fai almeno '+st.minMinutes+' minuti oggi e la serie parte.</div></div>';
   }else{
     const left=Math.max(0,st.weekGoal-C.weekCount);
     status='<div class="st'+(left===0?' done':'')+'"><div class="t">'+(left===0?'🌿 Obiettivo della settimana raggiunto':'Questa settimana: '+C.weekCount+' / '+st.weekGoal+' giorni di pratica')+'</div><div class="d">'+(left===0?'Settimana in regola. Il resto è bonus.':'Ne mancano '+left+'. Un giorno conta con almeno '+st.minMinutes+' minuti.')+'</div></div>';
   }
-  const dots='<div class="dots">'+C.dots.map((d,i)=>'<div><i class="'+(d.on?'on':'')+(d.today?' today':'')+'">'+(d.on?'✓':'')+'</i>'+'LMMGVSD'[i]+'</div>').join('')+'</div>';
+  const dots='<div class="dots">'+C.dots.map((d,i)=>'<div><i class="'+(d.on||(d.j&&!C.daily)?'on':'')+(d.today?' today':'')+'">'+(d.on?'✓':(d.j?'🛟':''))+'</i>'+'LMMGVSD'[i]+'</div>').join('')+'</div>';
   const map='<div class="map" id="map">'+LEVELS.map((L,i)=>'<button class="node '+(i<=C.lvlIdx?'done ':'')+(i===C.lvlIdx?'cur':'')+'" data-action="selLvl" data-i="'+i+'"><div class="c">'+(i<C.lvlIdx?'✓':i)+'</div><small>'+L.n+'</small></button>').join('')+'</div>';
   const si=selLvl===null?C.lvlIdx:selLvl,sl=LEVELS[si];
   const noteBox='<div class="card note"><b style="color:var(--text)">'+sl.n+'</b> · '+(C.daily?sl.d+' giorni':sl.w+(sl.w===1?' settimana':' settimane'))+'<br>'+sl.note+'</div>';
@@ -216,15 +222,17 @@ function render(){
     ['🌱','Prima sessione',C.totalSessions>=1],['🔟','10 sessioni',C.totalSessions>=10],['💯','50 sessioni',C.totalSessions>=50],['🏛️','100 sessioni',C.totalSessions>=100],
     ['⏱️','5 ore',hrs>=5],['⌛','20 ore',hrs>=20],['🧘','50 ore',hrs>=50],['🌕','100 ore',hrs>=100]];
   const bd=bdefs.map(b=>'<div class="bd '+(b[2]?'':'off')+'"><div class="i">'+b[0]+'</div><b>'+b[1]+'</b></div>').join('');
-  const dates=[...new Set(S.sessions.map(s=>s.date))].filter(x=>dn(x)>t-7).sort().reverse();
+  const dates=[...new Set([...S.sessions.map(s=>s.date),...S.jollies.map(j=>j.date)])].filter(x=>dn(x)>t-7).sort().reverse();
   const log=dates.map(date=>{
     const rows=S.sessions.filter(s=>s.date===date).map(s=>'<div class="dr"><span>🧘 '+esc(s.type||'Yoga')+'</span><span><b style="color:var(--text)">'+fmtMin(s.min)+'</b><button class="x" data-action="delSession" data-id="'+s.id+'">✕</button></span></div>').join('');
+    const jr=S.jollies.filter(j=>j.date===date).map(j=>'<div class="dr"><span>🛟 Jolly · '+esc(j.reason||'Riposo')+'</span><button class="x" data-action="delJolly" data-id="'+j.id+'">✕</button></div>').join('');
     const tot=S.sessions.filter(s=>s.date===date).reduce((a,s)=>a+s.min,0);
-    return '<div class="day"><div class="dh"><b>'+fmtDate(date)+'</b><span class="muted">'+fmtMin(tot)+'</span></div>'+rows+'</div>';
+    return '<div class="day"><div class="dh"><b>'+fmtDate(date)+'</b><span class="muted">'+(tot?fmtMin(tot):'')+'</span></div>'+rows+jr+'</div>';
   }).join('')||'<div class="muted small">Nessuna sessione negli ultimi 7 giorni.</div>';
   const rules='<details class="card"><summary>📜 COME FUNZIONA</summary><ul>'
     +'<li><b>Giorno valido</b>: almeno '+st.minMinutes+' minuti di yoga in totale. Anche più sessioni nello stesso giorno si sommano.</li>'
     +(C.daily?'<li><b>Serie</b>: giorni di fila con pratica. Se salti un giorno la serie riparte da zero. Il giorno cambia alle 04:00.</li>':'<li><b>Serie</b>: settimane (lun–dom) con almeno '+st.weekGoal+' giorni di pratica. I giorni di riposo non rompono nulla.</li>')
+    +'<li><b>Jolly</b>: '+st.jollyPerYear+' all\'anno (ultimi 12 mesi) per i giorni in cui non puoi: malattia, viaggi, impegni. Un giorno jolly non spezza la serie, ma non la fa nemmeno salire.'+(C.daily?'':' In modalità settimanale conta come giorno di pratica.')+'</li>'
     +'<li><b>Timer</b>: scegli la durata, lascia lo schermo acceso. Alla fine suona una campana e la sessione si salva.</li>'
     +'<li><b>Modalità</b>: puoi passare da giornaliera a settimanale nelle impostazioni, senza perdere lo storico.</li>'
     +'</ul></details>';
@@ -233,7 +241,7 @@ function render(){
     +'<div class="hero"><div class="em">🪷</div><div class="big">'+C.n+'</div><div class="lbl">'+unit+'</div>'+(C.lvlIdx>0?'<div class="lvl">LIV. '+C.lvlIdx+' · '+lv.n+'</div>':'')
     +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="sub">'+(nx?((()=>{const r=C.daily?nx.d-C.n:nx.w-C.n;return r+(C.daily?(r===1?' giorno':' giorni'):(r===1?' settimana':' settimane'));})())+' a LIV. '+(C.lvlIdx+1):'Livello massimo')+'</div></div>'
     +status
-    +'<div class="acts"><button class="btn pri big2" data-action="openTimer">🧘 Inizia sessione</button><button class="btn" data-action="openAdd">Registra senza timer</button></div>'
+    +'<div class="acts"><button class="btn pri big2" data-action="openTimer">🧘 Inizia sessione</button><button class="btn" data-action="openAdd">Registra senza timer</button><button class="btn ghost" data-action="openJolly">🛟 Usa un jolly <span class="muted">('+C.jollyLeft+' di '+st.jollyPerYear+' disponibili)</span></button></div>'
     +(deferredInstall?'<button class="btn ghost" style="margin-bottom:12px" data-action="install">📲 Installa l\'app</button>':'')
     +'<div class="card"><div class="bh" style="margin-top:0"><span>Questa settimana (lun–dom)</span><b>'+C.weekCount+' '+(C.weekCount===1?'giorno':'giorni')+'</b></div>'+dots+'</div>'
     +'<div class="quote">“'+fraseDelGiorno()+'”</div>'
@@ -350,11 +358,32 @@ function saveAdd(){
   addSession(m,draft.type,d);S.lastType=draft.type;save();closeModal();render();toast('Registrato ✓');
 }
 
+// ---------- jolly ----------
+const JREASONS=['Malato','Fuori casa','Impegni','Altro'];
+function jollyModal(){
+  const C=compute(S,todayStr()),t=todayStr();
+  if(C.jollyLeft<=0){toast('Jolly finiti: tornano quando passa un anno dall\'uso');return;}
+  draft={reason:JREASONS[0]};
+  openModal('<h3>🛟 Usa un jolly</h3><p class="muted small">Ti restano '+C.jollyLeft+' jolly. Il giorno non spezza la serie.</p>'
+    +'<label>Giorno</label><input type="date" id="j_date" value="'+t+'" min="'+ds(dn(t)-7)+'" max="'+ds(dn(t)+3)+'">'
+    +'<label>Motivo</label><div class="chips" id="jr">'+JREASONS.map(r=>'<button class="'+(r===draft.reason?'on':'')+'" data-action="pickReason" data-r="'+r+'">'+r+'</button>').join('')+'</div>'
+    +'<div class="row"><button class="btn ghost" data-action="closeModal">Annulla</button><button class="btn pri" data-action="saveJolly">Conferma</button></div>');
+}
+function saveJolly(){
+  const d=$('#j_date').value,t=dn(todayStr());
+  if(!d||dn(d)<t-7||dn(d)>t+3){toast('Giorno non valido (da 7 giorni fa a 3 avanti)');return;}
+  const C=compute(S,todayStr());
+  if(C.jollyLeft<=0){toast('Jolly finiti');return;}
+  if(S.jollies.some(j=>j.date===d)){toast('Hai già un jolly in quel giorno');return;}
+  const m=S.sessions.filter(s=>s.date===d).reduce((a,s)=>a+s.min,0);
+  if(m>=S.settings.minMinutes){toast('Quel giorno hai già praticato: non serve il jolly');return;}
+  S.jollies.push({id:uid(),date:d,reason:draft.reason});save();closeModal();render();toast('Jolly usato 🛟');
+}
 // ---------- settings ----------
 function settingsModal(){
   const st=S.settings;draft={mode:st.mode};
   openModal('<h3>⚙️ Impostazioni</h3><label>Come conti la costanza</label><div class="chips" id="modes"><button class="'+(st.mode==='daily'?'on':'')+'" data-action="pickMode" data-m="daily">Giornaliera</button><button class="'+(st.mode==='weekly'?'on':'')+'" data-action="pickMode" data-m="weekly">Settimanale</button></div>'
-   +'<div class="g2"><div><label>Minuti per un giorno valido</label><input type="number" id="s_min" inputmode="numeric" value="'+st.minMinutes+'"></div><div><label>Giorni a settimana (modo settimanale)</label><input type="number" id="s_goal" inputmode="numeric" value="'+st.weekGoal+'"></div></div>'
+   +'<div class="g2"><div><label>Minuti per un giorno valido</label><input type="number" id="s_min" inputmode="numeric" value="'+st.minMinutes+'"></div><div><label>Giorni a settimana (modo settimanale)</label><input type="number" id="s_goal" inputmode="numeric" value="'+st.weekGoal+'"></div></div><label>Jolly all\'anno</label><input type="number" id="s_jol" inputmode="numeric" value="'+st.jollyPerYear+'">'
    +'<div class="row"><button class="btn ghost" data-action="closeModal">Chiudi</button><button class="btn pri" data-action="saveSettings">Salva</button></div>'
    +'<div class="sec">DATI</div><div class="g2"><button class="btn" data-action="exportData">Esporta</button><button class="btn" data-action="importData">Importa</button></div>'
    +'<input type="file" id="imp" accept=".json,application/json" style="display:none">'
@@ -367,8 +396,9 @@ function settingsModal(){
   });
 }
 function saveSettings(){
-  const m=Math.round(num($('#s_min').value)),g=Math.round(num($('#s_goal').value));
-  if(!(m>=1&&m<=240)||!(g>=1&&g<=7)){toast('Minuti 1-240, giorni 1-7');return;}
+  const m=Math.round(num($('#s_min').value)),g=Math.round(num($('#s_goal').value)),jp=Math.round(num($('#s_jol').value));
+  if(!(m>=1&&m<=240)||!(g>=1&&g<=7)||!(jp>=0&&jp<=30)){toast('Minuti 1-240, giorni 1-7, jolly 0-30');return;}
+  S.settings.jollyPerYear=jp;
   S.settings.minMinutes=m;S.settings.weekGoal=g;if(draft&&draft.mode)S.settings.mode=draft.mode;
   save();closeModal();render();toast('Salvato ✓');
 }
@@ -399,6 +429,10 @@ document.addEventListener('click',async e=>{
    case 'timerClose':endTimerUI();break;
    case 'openAdd':addModal();break;
    case 'saveAdd':saveAdd();break;
+   case 'openJolly':jollyModal();break;
+   case 'pickReason':draft.reason=el.dataset.r;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
+   case 'saveJolly':saveJolly();break;
+   case 'delJolly':{const ok=await askConfirm('Annullare il jolly?','Il jolly torna disponibile e il giorno conta con le regole normali.','Annulla jolly',true);if(ok){S.jollies=S.jollies.filter(j=>j.id!==el.dataset.id);save();render();}break;}
    case 'openSettings':settingsModal();break;
    case 'pickMode':draft={mode:el.dataset.m};el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
    case 'saveSettings':saveSettings();break;
