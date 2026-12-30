@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punto e a capo 2027</title>
+<meta name="description" content="Sette domande per chiudere il 2026 e scrivere un piano semplice per il 2027. Gratis, senza registrazione.">
+<meta property="og:title" content="Punto e a capo 2027">
+<meta property="og:description" content="Sette domande per chiudere il 2026 e scrivere un piano semplice per il 2027.">
+<meta name="theme-color" content="#12203F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312203F'/%3E%3Ccircle cx='32' cy='36' r='15' fill='%23FFC83D'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#12203F;--ink:#fff;--soft:#C9D3EA;--field:#22345E;--line:#7F90B8;--btn:#FFC83D;--btnink:#12203F;--sun:#FFC83D}
+body.alba{--ink:#12203F;--soft:#3A3F5C;--field:#fff;--line:#6E6470;--btn:#12203F;--btnink:#fff;--sun:#D9481C}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;transition:background .5s,color .5s}
+.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.sky{position:relative;height:74px;border-bottom:2px solid var(--line);margin-bottom:28px;overflow:hidden}
+.sun{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--sun);left:0;bottom:-22px;transition:left .6s,bottom .6s,background .5s}
+.sky span{position:absolute;top:4px;font-size:15px;font-weight:600;color:var(--soft)}
+.sky .l{left:0}.sky .r{right:0}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:700;text-wrap:balance;outline:none}
+h1.big{font-size:clamp(46px,14vw,76px);line-height:1}
+h2{font-size:21px;line-height:1.3;margin:30px 0 8px}
+p{margin:0 0 14px}
+.soft{color:var(--soft)}
+ul.tips{margin:0 0 22px;padding-left:20px;color:var(--soft)}
+ul.tips li{margin-bottom:5px}
+label{display:block;font-size:15px;font-weight:600;margin:0 0 5px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;resize:none;overflow:hidden;display:block}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:.85}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}
+.row>.f{flex:1;min-width:0}
+.pair{padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.pair textarea+label{margin-top:10px}
+.x{flex:none;width:44px;height:48px;border:0;background:none;color:var(--soft);font-size:24px;cursor:pointer;border-radius:10px}
+button.b{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.g{background:none;color:var(--ink);border-color:var(--line)}
+button.link{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px 0;cursor:pointer}
+a{color:inherit}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:34px}
+.nav .next{flex:1;max-width:320px;margin-left:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.month{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin-bottom:9px}
+.month label{margin:0}
+.word textarea{font-size:26px;font-weight:700;line-height:1.25}
+.plan h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:2px solid var(--ink);padding-top:12px}
+.plan h2 button{font-size:15px}
+.plan ul{margin:0;padding-left:20px}.plan li{margin-bottom:8px;overflow-wrap:anywhere}
+.plan li small{display:block;font-size:15px;color:var(--soft)}
+.intent{font-size:clamp(34px,10vw,54px);font-weight:700;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0 0 10px}
+.foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12203F;color:#fff;border:1px solid #fff;padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;width:max-content;visibility:hidden}
+#msg.on{visibility:visible}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ body,body.alba{background:#fff!important;color:#000;font-size:11pt;--ink:#000;--soft:#333}
+ .sky,.nav,.acts,.foot,.noprint,#msg,.plan h2 button{display:none!important}
+ .wrap{max-width:none;padding:0}.plan li{break-inside:avoid}.plan h2{break-after:avoid;margin-top:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sky" id="sky" aria-hidden="true"><span class="l">2026</span><span class="r">2027</span><div class="sun" id="sun"></div></div>
+  <main id="main"></main>
+  <div class="foot">App non ufficiale, ispirata al 2027 Reset di Mel Robbins e non collegata a lei. Le domande sono riscritte con parole nostre. Il workbook originale, gratuito e in inglese, è su <a href="https://www.melrobbins.com/reset" target="_blank" rel="noopener">melrobbins.com/reset</a>.</div>
+</div>
+<div id="msg" role="status"></div>
+<script>
+(function(){
+"use strict";
+var KEY="punto-e-a-capo-2027";
+var MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+var BG=["#12203F","#12203F","#1A2B54","#1A2B54","#2A3C70","#F6B59B","#FFD084","#FFDFA3","#FFECC4","#FFF7E6"];
+var LAST=9;
+
+var Q={
+ q1:{n:1,t:"Che cosa è andato bene nel 2026?",p:"I momenti belli, i risultati, le persone. Vale anche quello che è piccolo.",
+  tips:["Che cosa rifaresti allo stesso modo?","Quando stavi bene davvero?","Quale foto riguardi più volentieri?"],ph:"Un momento bello",add:"Aggiungi un momento"},
+ q2:{n:2,t:"Che cosa è stato difficile?",p:"Scrivilo senza giudicarti. Puoi saltare quello di cui non ti va di scrivere.",
+  tips:["Che cosa ti ha tolto energia?","Che cosa non è andato come speravi?","Che cosa rimpiangi di non aver fatto?"],ph:"Una cosa difficile",add:"Aggiungi una difficoltà"},
+ q3:{n:3,t:"Che cosa hai imparato?",p:"Rileggi le due risposte prima di questa e cerca che cosa si ripete.",
+  tips:["Che cosa ti fa stare bene, ogni volta?","Che cosa ti pesa, ogni volta?","Che cosa diresti a te stesso di un anno fa?"],ph:"Una cosa che ora so",add:"Aggiungi una lezione"},
+ q5:{n:5,t:"Che cosa smetti di fare?",p:"Meglio una sola cosa precisa che dieci vaghe.",
+  tips:["«Niente telefono a letto» funziona meglio di «meno telefono»."],a:"Smetto di",pa:"guardare il telefono a letto",b:"Al suo posto",pb:"leggo dieci minuti",add:"Aggiungi un'altra cosa"},
+ q6:{n:6,t:"Che cosa continui a fare?",p:"Le abitudini che già funzionano vanno scritte, altrimenti sono le prime a sparire.",
+  tips:["Che cosa ti è mancato, quando l'hai saltato?"],a:"Continuo a",pa:"cenare senza telefoni",b:"Quando",pb:"tutte le sere",add:"Aggiungi un'altra cosa"},
+ q7:{n:7,t:"Che cosa inizi a fare?",p:"Parti dal tempo e dalle energie che hai adesso, e decidi subito chi o che cosa ti aiuta.",
+  tips:["Qual è la versione così piccola che la faresti anche in una giornata storta?"],a:"Inizio a",pa:"camminare venti minuti",b:"Chi o che cosa mi aiuta",pb:"ci vado con Marta, il martedì e il giovedì",add:"Aggiungi un'altra cosa"}
+};
+var STEPS=["home","prep","q1","q2","q3","q4","q5","q6","q7","plan"];
+
+function blank(){return {step:0,prep:MESI.map(function(){return "";}),q1:["","",""],q2:["","",""],q3:["","",""],q4:{word:"",why:""},q5:[{a:"",b:""}],q6:[{a:"",b:""}],q7:[{a:"",b:""}]};}
+function str(v){return typeof v==="string"?v.slice(0,5000):"";}
+function clean(d){
+ var s=blank(); if(!d||typeof d!=="object")return s;
+ if(Number.isInteger(d.step)&&d.step>=0&&d.step<=LAST)s.step=d.step;
+ if(Array.isArray(d.prep))s.prep=MESI.map(function(_,i){return str(d.prep[i]);});
+ ["q1","q2","q3"].forEach(function(k){if(Array.isArray(d[k])&&d[k].length)s[k]=d[k].slice(0,200).map(str);});
+ if(d.q4&&typeof d.q4==="object")s.q4={word:str(d.q4.word),why:str(d.q4.why)};
+ ["q5","q6","q7"].forEach(function(k){if(Array.isArray(d[k])&&d[k].length)s[k]=d[k].slice(0,200).map(function(o){o=o||{};return {a:str(o.a),b:str(o.b)};});});
+ return s;
+}
+var S,saveOk=true;
+try{S=clean(JSON.parse(localStorage.getItem(KEY)));}catch(e){S=blank();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true;}catch(e){if(saveOk)say("Questo browser non salva le risposte: scarica una copia prima di chiudere.");saveOk=false;}}
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t");}catch(e){saveOk=false;}
+
+var main=document.getElementById("main"),uid=0,msgT;
+function say(t){var m=document.getElementById("msg");m.textContent=t;m.className="on";clearTimeout(msgT);msgT=setTimeout(function(){m.className="";},4500);}
+function el(tag,props,kids){
+ var e=document.createElement(tag);
+ for(var k in props||{}){if(k==="on")e.addEventListener("click",props.on);else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k]);}
+ (kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+ return e;
+}
+function btn(t,f,c){return el("button",{type:"button",className:c||"b",textContent:t,on:f});}
+function grow(t){t.style.height="auto";t.style.height=(t.scrollHeight+3)+"px";}
+function area(val,ph,set,label){
+ var t=el("textarea",{rows:1,value:val,placeholder:ph,maxLength:5000,id:"f"+(++uid)});
+ if(label)t.setAttribute("aria-label",label);
+ t.addEventListener("input",function(){set(t.value);save();grow(t);});
+ return t;
+}
+function go(n){S.step=n;save();render(true);}
+function filled(k){return S[k].filter(function(x){return typeof x==="string"?x.trim():(x.a.trim()||x.b.trim());});}
+function hasAny(){return S.prep.some(function(x){return x.trim();})||["q1","q2","q3","q5","q6","q7"].some(function(k){return filled(k).length;})||!!(S.q4.word.trim()||S.q4.why.trim());}
+
+function nav(){
+ var n=S.step;
+ return el("div",{className:"nav"},[btn("Indietro",function(){go(n-1);},"b g"),btn(n===8?"Vedi il piano":"Avanti",function(){go(n+1);},"b next")]);
+}
+function tips(a){return el("ul",{className:"tips"},a.map(function(t){return el("li",{textContent:t});}));}
+function head(k){var q=Q[k];return [el("p",{className:"soft",textContent:"Domanda "+q.n+" di 7"}),el("h1",{tabIndex:-1,textContent:q.t}),el("p",{textContent:q.p}),tips(q.tips)];}
+
+function home(){
+ var started=hasAny();
+ return [
+  el("h1",{className:"big",tabIndex:-1,textContent:"Punto e a capo."}),
+  el("p",{textContent:"Sette domande per chiudere il 2026 e scrivere un piano semplice per il 2027. Ci vuole circa un'ora, anche in più volte."}),
+  el("div",{className:"acts"},[btn(started?"Riprendi":"Inizia",function(){
+    if(!started)return go(1);
+    var i=2;while(i<9){var k=STEPS[i];if(k==="q4"?!S.q4.word.trim():!filled(k).length)break;i++;}go(i);
+  }),started?btn("Vedi il piano",function(){go(LAST);},"b g"):null]),
+  el("h2",{textContent:"Come funziona"}),
+  el("ul",{className:"tips"},[
+   el("li",{textContent:"Prima riguardi foto e calendario, mese per mese."}),
+   el("li",{textContent:"Domande 1, 2 e 3: che cosa è andato bene, che cosa è stato difficile, che cosa hai imparato."}),
+   el("li",{textContent:"Domanda 4: scegli una sola intenzione per tutto l'anno."}),
+   el("li",{textContent:"Domande 5, 6 e 7: che cosa smetti, continui e inizi a fare."}),
+   el("li",{textContent:"Alla fine hai un piano da stampare o condividere."})]),
+  el("h2",{textContent:"Le risposte restano tue"}),
+  el("p",{className:"soft",textContent:saveOk?"Si salvano solo in questo browser: nessuna registrazione, nessun invio. Se cancelli i dati del browser le perdi, quindi alla fine scarica una copia.":"Questo browser non permette di salvare. Puoi usare l'app, ma scarica una copia prima di chiudere la pagina."}),
+  el("div",{className:"acts"},[btn("Condividi l'app",shareApp,"b g"),btn("Carica una copia",load,"b g")])
+ ];
+}
+function prep(){
+ return [el("h1",{tabIndex:-1,textContent:"Prima, riguarda il tuo anno"}),
+  el("p",{textContent:"Apri le foto e il calendario del telefono e scorri il 2026. Per ogni mese scrivi due parole su quello che ritrovi. Puoi lasciare mesi vuoti."})
+ ].concat(MESI.map(function(m,i){
+  var t=area(S.prep[i],"",function(v){S.prep[i]=v;});
+  return el("div",{className:"month"},[el("label",{htmlFor:t.id,textContent:m}),t]);
+ }),[nav()]);
+}
+function list(k){
+ var q=Q[k],box=el("div");
+ function draw(focus){
+  box.textContent="";
+  S[k].forEach(function(v,i){
+   var t=area(v,q.ph,function(x){S[k][i]=x;},q.ph+" "+(i+1));
+   t.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(i===S[k].length-1)S[k].push("");save();draw(i+1);}});
+   box.appendChild(el("div",{className:"row"},[el("div",{className:"f"},[t]),rem(k,i,draw,"")]));
+  });
+  finish(box,focus);
+ }
+ draw();
+ return head(k).concat([box,btn(q.add,function(){S[k].push("");save();draw(S[k].length-1);},"link"),nav()]);
+}
+function rem(k,i,draw,empty){
+ var b=btn("×",function(){S[k].splice(i,1);if(!S[k].length)S[k].push(empty);save();draw();},"x");
+ b.setAttribute("aria-label","Elimina riga "+(i+1));return b;
+}
+function finish(box,focus){
+ box.querySelectorAll("textarea").forEach(grow);
+ if(focus!=null){var r=box.children[focus];if(r)r.querySelector("textarea").focus();}
+}
+function pairs(k){
+ var q=Q[k],box=el("div");
+ function draw(focus){
+  box.textContent="";
+  S[k].forEach(function(o,i){
+   var a=area(o.a,q.pa,function(v){o.a=v;}),b=area(o.b,q.pb,function(v){o.b=v;});
+   box.appendChild(el("div",{className:"row pair"},[el("div",{className:"f"},[el("label",{htmlFor:a.id,textContent:q.a}),a,el("label",{htmlFor:b.id,textContent:q.b}),b]),rem(k,i,draw,{a:"",b:""})]));
+  });
+  finish(box,focus);
+ }
+ draw();
+ return head(k).concat([box,btn(q.add,function(){S[k].push({a:"",b:""});save();draw(S[k].length-1);},"link"),nav()]);
+}
+function intent(){
+ var w=area(S.q4.word,"calma, coraggio, leggerezza…",function(v){S.q4.word=v;}),y=area(S.q4.why,"Prima di dire sì a qualcosa, mi chiedo se…",function(v){S.q4.why=v;});
+ return [el("p",{className:"soft",textContent:"Domanda 4 di 7"}),el("h1",{tabIndex:-1,textContent:"Come vuoi sentirti nel 2027?"}),
+  el("p",{textContent:"Scegli una sola parola, o una frase breve. Non è un obiettivo da raggiungere: è il criterio con cui decidere. Quando te ne allontani, ci torni."}),
+  el("div",{className:"word"},[el("label",{htmlFor:w.id,textContent:"La mia intenzione"}),w]),el("br"),
+  el("label",{htmlFor:y.id,textContent:"Come mi aiuta a decidere"}),y,nav()];
+}
+function plan(){
+ function sec(title,step,body){return [el("h2",{},[title,btn("Modifica",function(){go(step);},"link")]),body];}
+ function none(){return el("p",{className:"soft",textContent:"Ancora vuoto."});}
+ function ul(k){var f=filled(k);if(!f.length)return none();
+  return el("ul",{},f.map(function(x){return typeof x==="string"?el("li",{textContent:x.trim()}):el("li",{},[x.a.trim()||"…",x.b.trim()?el("small",{textContent:Q[k].b+": "+x.b.trim()}):null]);}));}
+ var kids=[].concat(
+  sec("La mia intenzione",5,el("div",{},[S.q4.word.trim()?el("p",{className:"intent",textContent:S.q4.word.trim()}):none(),S.q4.why.trim()?el("p",{textContent:S.q4.why.trim()}):null])),
+  sec("Smetto di",6,ul("q5")),sec("Continuo a",7,ul("q6")),sec("Inizio a",8,ul("q7")),
+  sec("Che cosa è andato bene",2,ul("q1")),sec("Che cosa è stato difficile",3,ul("q2")),sec("Che cosa ho imparato",4,ul("q3")));
+ return [el("h1",{tabIndex:-1,textContent:"Il mio 2027"}),
+  el("div",{className:"acts"},[btn("Condividi il piano",sharePlan),btn("Stampa o salva PDF",function(){window.print();},"b g")]),
+  el("p",{className:"soft noprint",textContent:"La condivisione include solo l'intenzione e che cosa smetti, continui e inizi. Le riflessioni sul 2026 restano fuori. La stampa invece contiene anche quelle."}),
+  el("div",{className:"plan"},kids),
+  el("h2",{className:"noprint",textContent:"Copia di sicurezza"}),
+  el("div",{className:"acts"},[btn("Scarica una copia",dump,"b g"),btn("Carica una copia",load,"b g")]),
+  el("div",{className:"acts"},[btn("Torna all'inizio",function(){go(0);},"link"),btn("Cancella tutto",function(){if(confirm("Cancellare tutte le risposte da questo browser? Non si può annullare.")){S=blank();go(0);}},"link")])];
+}
+function planText(){
+ var o=["Il mio 2027"];
+ if(S.q4.word.trim())o.push("","La mia intenzione: "+S.q4.word.trim());
+ ["q5","q6","q7"].forEach(function(k){var f=filled(k);if(!f.length)return;o.push("",Q[k].a+":");f.forEach(function(x){o.push("- "+(x.a.trim()||"…")+(x.b.trim()?" ("+Q[k].b.toLowerCase()+": "+x.b.trim()+")":""));});});
+ return o.join("\n");
+}
+function share(data,copy){
+ if(navigator.share){navigator.share(data).catch(function(e){if(e&&e.name!=="AbortError")clip(copy);});}else clip(copy);
+}
+function clip(t){
+ var ok=function(){say("Copiato: ora puoi incollarlo dove vuoi.");},ko=function(){window.prompt("Copia da qui:",t);};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ko);else ko();
+}
+function sharePlan(){
+ if(!S.q4.word.trim()&&!["q5","q6","q7"].some(function(k){return filled(k).length;}))return say("Il piano è ancora vuoto: rispondi almeno a una domanda dalla 4 alla 7.");
+ var t=planText();share({text:t},t);
+}
+function shareApp(){var u=location.href.split("#")[0];share({title:"Punto e a capo 2027",text:"Sette domande per chiudere il 2026 e pianificare il 2027",url:u},u);}
+function dump(){
+ var u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));
+ var a=el("a",{href:u,download:"punto-e-a-capo-2027.json"});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);
+}
+function load(){
+ var i=el("input",{type:"file",accept:".json,application/json"});
+ i.addEventListener("change",function(){var f=i.files[0];if(!f)return;
+  f.text().then(function(t){var d=JSON.parse(t);if(!d||!d.q4||!Array.isArray(d.q1))throw 0;
+   if(hasAny()&&!confirm("Sostituire le risposte che ci sono ora con quelle della copia?"))return;
+   S=clean(d);go(LAST);say("Copia caricata.");}).catch(function(){say("Questo file non è una copia di Punto e a capo.");});});
+ i.style.display="none";document.body.appendChild(i);i.click();setTimeout(function(){i.remove();},600000);
+}
+function render(focus){
+ var n=S.step,k=STEPS[n];
+ document.body.className=n>=5?"alba":"";
+ document.documentElement.style.setProperty("--bg",BG[n]);document.body.style.setProperty("--bg",BG[n]);
+ document.querySelector("meta[name=theme-color]").content=BG[n];
+ var p=n/LAST,s=document.getElementById("sun");
+ s.style.left="calc("+(p*100)+"% - "+(p*44)+"px)";s.style.bottom=(-24+Math.sin(p*Math.PI)*32)+"px";
+ var kids=k==="home"?home():k==="prep"?prep():k==="q4"?intent():k==="plan"?plan():(k<"q4"?list(k):pairs(k));
+ main.textContent="";kids.forEach(function(c){if(c)main.appendChild(c);});
+ main.querySelectorAll("textarea").forEach(grow);
+ if(focus){window.scrollTo(0,0);main.querySelector("h1").focus({preventScroll:true});}
+}
+window.addEventListener("resize",function(){main.querySelectorAll("textarea").forEach(grow);});
+render(false);
+})();
+</script>
+</body>
+</html>
