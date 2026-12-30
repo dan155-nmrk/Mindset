@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yoga Quest">
+<meta name="theme-color" content="#0f1a1f">
+<title>Yoga Quest</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1a1f;--card:#162a30;--card2:#1f3a42;--line:#2c5058;--text:#eefaf6;--muted:#8fb5b0;--accent:#5be3c0;--accent2:#8f8cff;--ok:#5be3a0;--warn:#ffd166;--bad:#ff6b81;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 14px max(30px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;-webkit-user-select:none;user-select:none}
+body.lock{overflow:hidden}
+button{font-family:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-weight:800;letter-spacing:.12em;font-size:15px}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.hero{background:linear-gradient(160deg,#1d4a52,#162a30 70%);border:1px solid var(--line);border-radius:22px;padding:20px 16px;margin-bottom:12px;text-align:center}
+.hero .em{font-size:38px}
+.big{font-size:64px;font-weight:800;line-height:1;margin:2px 0}
+.lbl{color:var(--muted);font-size:12px;letter-spacing:.12em;font-weight:700}
+.lvl{display:inline-block;margin-top:10px;background:var(--card2);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.bar{height:10px;background:#0a1216;border-radius:6px;overflow:hidden;margin-top:12px}
+.bar.sm{height:8px;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width .5s}
+.sub{color:var(--muted);font-size:12px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.st{border-radius:18px;padding:14px;margin-bottom:12px;border:1px solid var(--line);background:var(--card)}
+.st .t{font-weight:800;font-size:16px}
+.st .d{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.4}
+.st.done{border-color:var(--ok);background:#12302a}
+.st.risk{border-color:var(--warn)}
+.bh{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px}
+.bh b{color:var(--text)}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dots div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.dots i{display:block;height:30px;border-radius:9px;background:var(--card2);margin-bottom:4px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.dots i.on{background:var(--accent);color:#06241c;border-color:var(--accent)}
+.dots i.today{outline:2px solid var(--text);outline-offset:1px}
+.btn{border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;color:var(--text);background:var(--card2);cursor:pointer;width:100%}
+.btn.pri{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#082018}
+.btn.big2{padding:20px;font-size:19px}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger{background:var(--bad);color:#1a0710}
+.btn:disabled{opacity:.45}
+.acts{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.quote{color:var(--muted);font-size:13px;font-style:italic;text-align:center;margin:12px 8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:11px;color:var(--muted)}
+.sec{font-weight:800;letter-spacing:.08em;font-size:13px;margin:18px 2px 8px}
+.map{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.node{flex:0 0 64px;text-align:center;cursor:pointer;background:none;border:0;color:var(--text);padding:0}
+.node .c{width:44px;height:44px;border-radius:50%;margin:0 auto 4px;background:var(--card2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800}
+.node.done .c{background:var(--accent);color:#06241c;border-color:var(--accent)}
+.node.cur .c{border-color:var(--text);box-shadow:0 0 0 3px rgba(91,227,192,.35)}
+.node small{display:block;font-size:10px;color:var(--muted);line-height:1.2}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.bd .i{font-size:24px}
+.bd b{display:block;font-size:10px;margin-top:2px}
+.bd small{display:block;font-size:9px;color:var(--muted)}
+.bd.off{opacity:.4;filter:grayscale(1)}
+.day{border-top:1px solid var(--line);padding:8px 0}
+.day:first-child{border-top:0}
+.dh{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.dr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:4px 0}
+.x{background:none;border:0;color:var(--muted);font-size:16px;padding:4px 8px;cursor:pointer}
+.muted{color:var(--muted)}.small{font-size:12px}.center{text-align:center}
+details.card summary{cursor:pointer;font-weight:800;letter-spacing:.06em;font-size:13px}
+details.card ul{padding-left:18px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+#modal .ov{position:fixed;inset:0;background:rgba(3,10,12,.7);z-index:40}
+#modal .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--line);padding:18px 16px max(22px,env(safe-area-inset-bottom));z-index:41;max-height:88vh;overflow:auto}
+#modal .sheet h3{margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px;font-weight:700}
+input[type=text],input[type=date],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font-size:16px;-webkit-user-select:text;user-select:text}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 13px;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--card2);color:var(--text);border-color:var(--accent)}
+.row{display:flex;gap:10px;margin-top:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tmr{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#1d4a52,#0f1a1f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.ring{position:relative;width:260px;height:260px}
+.ring svg{transform:rotate(-90deg)}
+.ring .tt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .tt b{font-size:54px;font-variant-numeric:tabular-nums}
+.ring .tt span{color:var(--muted);font-size:13px}
+.tmr .row{width:100%;max-width:340px}
+.breath{animation:br 8s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.breath{animation:none}}
+.inst{margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+// ENGINE-START
+const DAY=86400000;
+function dn(s){const p=s.split('-').map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/DAY);}
+function ds(n){return new Date(n*DAY).toISOString().slice(0,10);}
+function weekStart(D){return D-((D+3)%7);}
+function defaultSettings(){return{mode:'daily',weekGoal:4,minMinutes:10};}
+const LEVELS=[
+ {d:0,w:0,n:"IL TAPPETINO",note:"Il tappetino è steso. Il primo passo è già presentarsi."},
+ {d:3,w:1,n:"IL RESPIRO",note:"Hai iniziato a respirare con attenzione. Bastano pochi minuti per cambiare il ritmo della giornata."},
+ {d:7,w:2,n:"LA POSTURA",note:"Una settimana di costanza. Spalle, schiena e collo iniziano a ringraziare."},
+ {d:14,w:4,n:"L'EQUILIBRIO",note:"Due settimane: la pratica non è più una decisione, è un appuntamento."},
+ {d:30,w:8,n:"LA FLESSIBILITÀ",note:"Un mese. Il corpo si scioglie, il recupero dopo gli allenamenti si sente."},
+ {d:60,w:12,n:"LA FORZA CALMA",note:"Due mesi. Forza e morbidezza vanno insieme: si vede nella corsa e in palestra."},
+ {d:100,w:26,n:"LA PRESENZA",note:"Cento giorni. Sai fermarti, respirare e tornare al corpo quando serve."},
+ {d:200,w:52,n:"LA MAESTRIA",note:"La pratica è parte di te. Non devi più convincerti: lo fai."}
+];
+function compute(S,todayStr){
+  const st=S.settings,t=dn(todayStr),EPS=1e-9;
+  const mins={};let totalMin=0;
+  for(const s of S.sessions){const k=dn(s.date);mins[k]=(mins[k]||0)+s.min;totalMin+=s.min;}
+  const ok=k=>(mins[k]||0)>=st.minMinutes-EPS;
+  const okDays=Object.keys(mins).map(Number).filter(ok).sort((a,b)=>a-b);
+  const wk={};okDays.forEach(k=>{const w=weekStart(k);wk[w]=(wk[w]||0)+1;});
+  const qual=w=>(wk[w]||0)>=st.weekGoal;
+  const qualWeeks=Object.keys(wk).map(Number).filter(qual).sort((a,b)=>a-b);
+  const runs=(arr,step)=>{let best=0,cur=0,prev=null;for(const x of arr){cur=(prev!==null&&x-prev===step)?cur+1:1;prev=x;if(cur>best)best=cur;}return best;};
+  let dStreak=0;{let k=ok(t)?t:t-1;while(ok(k)){dStreak++;k--;}}
+  let wStreak=0;{const cw=weekStart(t);let w=qual(cw)?cw:cw-7;while(qual(w)){wStreak++;w-=7;}}
+  const daily=st.mode==='daily';
+  const n=daily?dStreak:wStreak;
+  const best=Math.max(daily?runs(okDays,1):runs(qualWeeks,7),n);
+  let lvlIdx=0;for(let i=0;i<LEVELS.length;i++)if(n>=(daily?LEVELS[i].d:LEVELS[i].w))lvlIdx=i;
+  const cw=weekStart(t),dots=[];
+  for(let i=0;i<7;i++){const k=cw+i;dots.push({on:ok(k),today:k===t,future:k>t,min:mins[k]||0});}
+  return{daily,n,best,lvlIdx,doneToday:ok(t),todayMin:mins[t]||0,weekCount:wk[cw]||0,dots,
+    totalSessions:S.sessions.length,totalMin,dStreak,wStreak,
+    risk:daily&&!ok(t)&&dStreak>0};
+}
+// ENGINE-END
+
+const KEY='yogaQuest_v1',TKEY='yogaQuest_timer';
+const TYPES=['Vinyasa','Hatha','Yin','Stretching','Respiro'];
+const FRASI=['Un respiro alla volta. Il resto viene dopo.','Il tappetino non giudica: ti aspetta.','Dieci minuti oggi valgono più di un\'ora mai.','Il corpo che corre ha bisogno di corpo che si scioglie.','Non devi essere flessibile per iniziare, iniziare ti rende flessibile.','Fermarsi cinque minuti non è tempo perso.','La calma si allena come i muscoli.','Più lento è più forte: ascolta il respiro.','La costanza batte l\'intensità.','Oggi non cercare la posa perfetta. Cerca la presenza.','Chi respira bene dorme meglio.','Ogni sessione è un voto per il te di domani.','Tira fuori la tensione, lascia dentro la forza.','Il difficile è srotolare il tappetino. Il resto è un regalo.'];
+let lastDay=todayStr(),S=load(),tm=null,tick=null,wl=null,audioCtx=null,deferredInstall=null,selLvl=null,draft=null,confirmResolve=null;
+const $=s=>document.querySelector(s);
+
+function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r));}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function migrate(o){if(!o)return null;o.settings=Object.assign(defaultSettings(),o.settings||{});o.sessions=o.sessions||[];o.seenLevel=o.seenLevel||0;o.lastType=o.lastType||TYPES[0];return o;}
+function todayStr(){const d=new Date();d.setHours(d.getHours()-4);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+const WD=['dom','lun','mar','mer','gio','ven','sab'];
+function fmtDate(s){const n=dn(s),d=new Date(n*DAY);return WD[d.getUTCDay()]+' '+String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');}
+function fmtMin(m){m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0'):'');}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function num(v){return parseFloat(String(v).replace(',','.'));}
+function openModal(html){$('#modal').innerHTML='<div class="ov" data-action="closeModal"></div><div class="sheet">'+html+'</div>';document.body.classList.add('lock');}
+function closeModal(){if(tm)return;$('#modal').innerHTML='';document.body.classList.remove('lock');if(confirmResolve){const r=confirmResolve;confirmResolve=null;r(false);}}
+function askConfirm(title,text,ok,danger){
+  return new Promise(res=>{
+    openModal('<h3>'+title+'</h3><p class="muted">'+text+'</p><div class="row"><button class="btn ghost" data-action="cfNo">Annulla</button><button class="btn '+(danger?'danger':'pri')+'" data-action="cfYes">'+ok+'</button></div>');
+    confirmResolve=res;
+  });
+}
+function cfAnswer(v){const r=confirmResolve;confirmResolve=null;$('#modal').innerHTML='';document.body.classList.remove('lock');if(r)r(v);}
+
+// ---------- onboarding ----------
+function onboarding(){
+  $('#app').innerHTML='<div class="center" style="padding-top:40px"><div style="font-size:60px">🧘</div><h1 style="letter-spacing:.1em;margin:6px 0">YOGA QUEST</h1>'
+   +'<p class="muted">Una pratica regolare, un giorno dopo l\'altro. Fai una sessione, tieni accesa la serie.</p>'
+   +'<div class="card" style="text-align:left"><label>Quanti minuti contano come "pratica del giorno"?</label><input type="number" id="o_min" inputmode="numeric" value="10">'
+   +'<p class="muted small">Per ora si conta un giorno alla volta. Potrai passare all\'obiettivo settimanale dalle impostazioni.</p></div>'
+   +'<button class="btn pri big2" data-action="startApp">INIZIA</button></div>';
+}
+function startApp(){
+  const m=Math.round(num($('#o_min').value));
+  S={v:1,sessions:[],settings:defaultSettings(),seenLevel:0,lastType:TYPES[0]};
+  if(m>=1&&m<=240)S.settings.minMinutes=m;
+  save();render();
+}
+
+// ---------- render ----------
+function fraseDelGiorno(){return FRASI[dn(todayStr())%FRASI.length];}
+function render(){
+  if(!S){onboarding();return;}
+  const C=compute(S,todayStr()),st=S.settings,t=dn(todayStr());
+  const unit=C.daily?'GIORNI DI FILA':'SETTIMANE IN REGOLA';
+  const lv=LEVELS[C.lvlIdx],nx=LEVELS[C.lvlIdx+1];
+  const key=C.daily?'d':'w',cur=lv[key],pct=nx?Math.min(100,(C.n-cur)/(nx[key]-cur)*100):100;
+  let status;
+  if(C.daily){
+    if(C.doneToday)status='<div class="st done"><div class="t">🌿 Pratica di oggi fatta</div><div class="d">'+fmtMin(C.todayMin)+' di yoga oggi. La serie è salva fino a domani.</div></div>';
+    else if(C.risk)status='<div class="st risk"><div class="t">Oggi tocca a te</div><div class="d">Fai almeno '+st.minMinutes+' minuti per tenere la serie di '+C.n+' '+(C.n===1?'giorno':'giorni')+'.</div></div>';
+    else status='<div class="st"><div class="t">Si riparte da qui</div><div class="d">Fai almeno '+st.minMinutes+' minuti oggi e la serie parte.</div></div>';
+  }else{
+    const left=Math.max(0,st.weekGoal-C.weekCount);
+    status='<div class="st'+(left===0?' done':'')+'"><div class="t">'+(left===0?'🌿 Obiettivo della settimana raggiunto':'Questa settimana: '+C.weekCount+' / '+st.weekGoal+' giorni di pratica')+'</div><div class="d">'+(left===0?'Settimana in regola. Il resto è bonus.':'Ne mancano '+left+'. Un giorno conta con almeno '+st.minMinutes+' minuti.')+'</div></div>';
+  }
+  const dots='<div class="dots">'+C.dots.map((d,i)=>'<div><i class="'+(d.on?'on':'')+(d.today?' today':'')+'">'+(d.on?'✓':'')+'</i>'+'LMMGVSD'[i]+'</div>').join('')+'</div>';
+  const map='<div class="map" id="map">'+LEVELS.map((L,i)=>'<button class="node '+(i<=C.lvlIdx?'done ':'')+(i===C.lvlIdx?'cur':'')+'" data-action="selLvl" data-i="'+i+'"><div class="c">'+(i<C.lvlIdx?'✓':i)+'</div><small>'+L.n+'</small></button>').join('')+'</div>';
+  const si=selLvl===null?C.lvlIdx:selLvl,sl=LEVELS[si];
+  const noteBox='<div class="card note"><b style="color:var(--text)">'+sl.n+'</b> · '+(C.daily?sl.d+' giorni':sl.w+(sl.w===1?' settimana':' settimane'))+'<br>'+sl.note+'</div>';
+  const hrs=C.totalMin/60;
+  const bdefs=[
+    ['🌱','Prima sessione',C.totalSessions>=1],['🔟','10 sessioni',C.totalSessions>=10],['💯','50 sessioni',C.totalSessions>=50],['🏛️','100 sessioni',C.totalSessions>=100],
+    ['⏱️','5 ore',hrs>=5],['⌛','20 ore',hrs>=20],['🧘','50 ore',hrs>=50],['🌕','100 ore',hrs>=100]];
+  const bd=bdefs.map(b=>'<div class="bd '+(b[2]?'':'off')+'"><div class="i">'+b[0]+'</div><b>'+b[1]+'</b></div>').join('');
+  const dates=[...new Set(S.sessions.map(s=>s.date))].filter(x=>dn(x)>t-7).sort().reverse();
+  const log=dates.map(date=>{
+    const rows=S.sessions.filter(s=>s.date===date).map(s=>'<div class="dr"><span>🧘 '+esc(s.type||'Yoga')+'</span><span><b style="color:var(--text)">'+fmtMin(s.min)+'</b><button class="x" data-action="delSession" data-id="'+s.id+'">✕</button></span></div>').join('');
+    const tot=S.sessions.filter(s=>s.date===date).reduce((a,s)=>a+s.min,0);
+    return '<div class="day"><div class="dh"><b>'+fmtDate(date)+'</b><span class="muted">'+fmtMin(tot)+'</span></div>'+rows+'</div>';
+  }).join('')||'<div class="muted small">Nessuna sessione negli ultimi 7 giorni.</div>';
+  const rules='<details class="card"><summary>📜 COME FUNZIONA</summary><ul>'
+    +'<li><b>Giorno valido</b>: almeno '+st.minMinutes+' minuti di yoga in totale. Anche più sessioni nello stesso giorno si sommano.</li>'
+    +(C.daily?'<li><b>Serie</b>: giorni di fila con pratica. Se salti un giorno la serie riparte da zero. Il giorno cambia alle 04:00.</li>':'<li><b>Serie</b>: settimane (lun–dom) con almeno '+st.weekGoal+' giorni di pratica. I giorni di riposo non rompono nulla.</li>')
+    +'<li><b>Timer</b>: scegli la durata, lascia lo schermo acceso. Alla fine suona una campana e la sessione si salva.</li>'
+    +'<li><b>Modalità</b>: puoi passare da giornaliera a settimanale nelle impostazioni, senza perdere lo storico.</li>'
+    +'</ul></details>';
+  $('#app').innerHTML=
+    '<div class="top"><div class="logo">🧘 YOGA QUEST</div><button class="ib" data-action="openSettings">⚙️</button></div>'
+    +'<div class="hero"><div class="em">🪷</div><div class="big">'+C.n+'</div><div class="lbl">'+unit+'</div>'+(C.lvlIdx>0?'<div class="lvl">LIV. '+C.lvlIdx+' · '+lv.n+'</div>':'')
+    +'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="sub">'+(nx?((()=>{const r=C.daily?nx.d-C.n:nx.w-C.n;return r+(C.daily?(r===1?' giorno':' giorni'):(r===1?' settimana':' settimane'));})())+' a LIV. '+(C.lvlIdx+1):'Livello massimo')+'</div></div>'
+    +status
+    +'<div class="acts"><button class="btn pri big2" data-action="openTimer">🧘 Inizia sessione</button><button class="btn" data-action="openAdd">Registra senza timer</button></div>'
+    +(deferredInstall?'<button class="btn ghost" style="margin-bottom:12px" data-action="install">📲 Installa l\'app</button>':'')
+    +'<div class="card"><div class="bh" style="margin-top:0"><span>Questa settimana (lun–dom)</span><b>'+C.weekCount+' '+(C.weekCount===1?'giorno':'giorni')+'</b></div>'+dots+'</div>'
+    +'<div class="quote">“'+fraseDelGiorno()+'”</div>'
+    +'<div class="stats"><div class="stat"><b>'+C.best+'</b><span>Miglior serie</span></div><div class="stat"><b>'+C.totalSessions+'</b><span>Sessioni</span></div><div class="stat"><b>'+fmtMin(C.totalMin)+'</b><span>In totale</span></div></div>'
+    +'<div class="sec">🗺️ LIVELLI</div>'+map+noteBox
+    +'<div class="sec">🏅 BADGE</div><div class="badges">'+bd+'</div>'
+    +'<div class="sec">📒 ULTIMI 7 GIORNI</div><div class="card" style="margin-top:0">'+log+'</div>'
+    +'<div style="margin-top:12px">'+rules+'</div>'
+    +'<p class="muted small center">App di supporto personale. Ascolta il tuo corpo: in caso di dolore fermati.</p>';
+  const m=$('#map');if(m){const n=m.querySelector('.node.cur');if(n)m.scrollLeft=n.offsetLeft-m.clientWidth/2+n.offsetWidth/2;}
+  levelCheck(C);
+}
+function levelCheck(C){
+  if(!S)return;
+  if(C.lvlIdx>S.seenLevel&&!tm){
+    S.seenLevel=C.lvlIdx;save();const L=LEVELS[C.lvlIdx];
+    openModal('<div class="center"><div style="font-size:54px">🪷</div><h3>Nuovo livello: '+L.n+'</h3><p class="muted">'+L.note+'</p><button class="btn pri" data-action="closeModal">Namaste</button></div>');
+  }else if(C.lvlIdx<S.seenLevel){S.seenLevel=C.lvlIdx;save();}
+}
+
+// ---------- timer ----------
+function loadTm(){try{const r=localStorage.getItem(TKEY);tm=r?JSON.parse(r):null;}catch(e){tm=null;}}
+function saveTm(){try{if(tm)localStorage.setItem(TKEY,JSON.stringify(tm));else localStorage.removeItem(TKEY);}catch(e){}}
+function elapsed(){if(!tm)return 0;return Math.max(0,((tm.pausedAt||Date.now())-tm.startedAt-tm.pausedTotal)/1000);}
+function timerSetup(){
+  draft={dur:20,type:S.lastType||TYPES[0]};
+  const durs=[10,15,20,30,45,60];
+  openModal('<h3>Nuova sessione</h3><label>Durata</label><div class="chips" id="durs">'+durs.map(d=>'<button class="'+(d===draft.dur?'on':'')+'" data-action="pickDur" data-d="'+d+'">'+d+' min</button>').join('')+'<button data-action="pickDur" data-d="0">Libero</button></div>'
+    +'<label>Tipo di pratica</label><div class="chips" id="types">'+TYPES.map(x=>'<button class="'+(x===draft.type?'on':'')+'" data-action="pickType" data-t="'+x+'">'+x+'</button>').join('')+'</div>'
+    +'<p class="muted small" style="margin-top:14px">Lo schermo resta acceso durante la sessione. Alla fine suona una campana: tieni il volume alzato.</p>'
+    +'<div class="row"><button class="btn ghost" data-action="closeModal">Annulla</button><button class="btn pri" data-action="startTimer">Inizia</button></div>');
+}
+async function startTimer(){
+  tm={dur:draft.dur*60,type:draft.type,date:todayStr(),startedAt:Date.now(),pausedAt:null,pausedTotal:0,ending:false,finished:false};
+  S.lastType=draft.type;save();saveTm();
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.resume)audioCtx.resume();}catch(e){}
+  await lockScreen();
+  $('#modal').innerHTML='';document.body.classList.add('lock');
+  renderTimer();startTick();
+}
+async function lockScreen(){try{if(navigator.wakeLock&&!wl)wl=await navigator.wakeLock.request('screen');if(wl)wl.addEventListener('release',()=>{wl=null;});}catch(e){wl=null;}}
+function unlockScreen(){try{if(wl){wl.release();}}catch(e){}wl=null;}
+function startTick(){clearInterval(tick);tick=setInterval(updateTimer,250);}
+function mmss(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function renderTimer(){
+  if(!tm)return;
+  let body;
+  if(tm.finished){
+    body='<div style="font-size:64px">🙏</div><h2 style="margin:8px 0">Namaste</h2><p class="muted">'+fmtMin(tm.savedMin)+' di yoga salvati.</p><div class="row"><button class="btn pri" data-action="timerClose">Chiudi</button></div>';
+  }else if(tm.ending){
+    const m=Math.floor(elapsed()/60);
+    body='<h2 style="margin:0 0 8px">Terminare la sessione?</h2><p class="muted">Hai fatto '+(m<1?'meno di un minuto':m+' min')+'.</p><div class="row" style="flex-direction:column">'+(m>=1?'<button class="btn pri" data-action="timerSave">Salva '+m+' min</button>':'')+'<button class="btn ghost" data-action="timerResume">Continua</button><button class="btn danger" data-action="timerDiscard">Scarta</button></div>';
+  }else{
+    const free=tm.dur===0;
+    body='<div class="ring breath"><svg width="260" height="260" viewBox="0 0 260 260"><circle cx="130" cy="130" r="118" fill="none" stroke="#1f3a42" stroke-width="10"/><circle id="rg" cx="130" cy="130" r="118" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="741.4" stroke-dashoffset="741.4"/><defs><linearGradient id="g"><stop offset="0" stop-color="#5be3c0"/><stop offset="1" stop-color="#8f8cff"/></linearGradient></defs></svg><div class="tt"><b id="tt">--:--</b><span id="ts">'+esc(tm.type)+(free?' · libero':'')+'</span></div></div>'
+      +'<p class="muted" id="tp" style="margin-top:18px">Respira.</p>'
+      +'<div class="row"><button class="btn" data-action="timerPause" id="pb">'+(tm.pausedAt?'Riprendi':'Pausa')+'</button><button class="btn ghost" data-action="timerEnd">Fine</button></div>';
+  }
+  $('#modal').innerHTML='<div class="tmr">'+body+'</div>';
+  updateTimer();
+}
+function updateTimer(){
+  if(!tm||tm.finished||tm.ending)return;
+  const e=elapsed(),free=tm.dur===0;
+  if(!free&&e>=tm.dur&&!tm.pausedAt){finishTimer();return;}
+  const tt=$('#tt'),rg=$('#rg');
+  if(tt)tt.textContent=free?mmss(e):mmss(tm.dur-e);
+  if(rg)rg.setAttribute('stroke-dashoffset',String(free?741.4*(1-Math.min(1,(e%3600)/3600)):741.4*Math.min(1,e/tm.dur)));
+  const tp=$('#tp');if(tp)tp.textContent=tm.pausedAt?'In pausa':'Respira.';
+}
+function addSession(min,type,date){
+  S.sessions.push({id:uid(),date:date,min:Math.max(1,Math.round(min)),type:type||'Yoga',ts:Date.now()});
+  save();
+}
+function bell(){
+  try{const c=audioCtx||(audioCtx=new (window.AudioContext||window.webkitAudioContext)());if(c.resume)c.resume();
+    [0,2.2,4.4].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator();o.type='sine';o.frequency.value=528;o2.type='sine';o2.frequency.value=1056;
+      const t0=c.currentTime+d;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.45,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+3);
+      o.connect(g);o2.connect(g);g.connect(c.destination);o.start(t0);o2.start(t0);o.stop(t0+3.1);o2.stop(t0+3.1);});}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([400,200,400]);}catch(e){}
+}
+function finishTimer(){
+  if(!tm||tm.finished)return;
+  const min=tm.dur>0?tm.dur/60:elapsed()/60;
+  addSession(min,tm.type,tm.date);
+  tm.finished=true;tm.savedMin=Math.max(1,Math.round(min));saveTm();
+  clearInterval(tick);unlockScreen();bell();renderTimer();
+}
+function endTimerUI(){tm=null;saveTm();clearInterval(tick);unlockScreen();$('#modal').innerHTML='';document.body.classList.remove('lock');render();}
+function timerPause(){
+  if(!tm)return;
+  if(tm.pausedAt){tm.pausedTotal+=Date.now()-tm.pausedAt;tm.pausedAt=null;lockScreen();}else{tm.pausedAt=Date.now();}
+  saveTm();renderTimer();
+}
+function timerEnd(){if(!tm)return;if(!tm.pausedAt)tm.pausedAt=Date.now();tm.ending=true;saveTm();renderTimer();}
+function timerResume(){if(!tm)return;tm.ending=false;if(tm.pausedAt){tm.pausedTotal+=Date.now()-tm.pausedAt;tm.pausedAt=null;}saveTm();lockScreen();renderTimer();}
+function timerSave(){const m=Math.floor(elapsed()/60);if(m>=1)addSession(m,tm.type,tm.date);const saved=m>=1;endTimerUI();toast(saved?'Salvato ✓':'Sessione scartata');}
+function timerDiscard(){endTimerUI();toast('Sessione scartata');}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tm){if(!tm.pausedAt&&!tm.ending)lockScreen();updateTimer();}});
+
+// ---------- manual add ----------
+function addModal(){
+  const t=todayStr(),min=ds(dn(t)-14);
+  draft={date:t,min:20,type:S.lastType||TYPES[0]};
+  openModal('<h3>Registra una sessione</h3><label>Giorno</label><input type="date" id="a_date" value="'+t+'" min="'+min+'" max="'+t+'">'
+    +'<label>Minuti</label><input type="number" id="a_min" inputmode="numeric" value="20">'
+    +'<label>Tipo di pratica</label><div class="chips" id="types">'+TYPES.map(x=>'<button class="'+(x===draft.type?'on':'')+'" data-action="pickType" data-t="'+x+'">'+x+'</button>').join('')+'</div>'
+    +'<div class="row"><button class="btn ghost" data-action="closeModal">Annulla</button><button class="btn pri" data-action="saveAdd">Salva</button></div>');
+}
+function saveAdd(){
+  const d=$('#a_date').value,m=Math.round(num($('#a_min').value));
+  if(!d||d>todayStr()||dn(d)<dn(todayStr())-14){toast('Giorno non valido');return;}
+  if(!(m>=1&&m<=300)){toast('Minuti da 1 a 300');return;}
+  addSession(m,draft.type,d);S.lastType=draft.type;save();closeModal();render();toast('Registrato ✓');
+}
+
+// ---------- settings ----------
+function settingsModal(){
+  const st=S.settings;draft={mode:st.mode};
+  openModal('<h3>⚙️ Impostazioni</h3><label>Come conti la costanza</label><div class="chips" id="modes"><button class="'+(st.mode==='daily'?'on':'')+'" data-action="pickMode" data-m="daily">Giornaliera</button><button class="'+(st.mode==='weekly'?'on':'')+'" data-action="pickMode" data-m="weekly">Settimanale</button></div>'
+   +'<div class="g2"><div><label>Minuti per un giorno valido</label><input type="number" id="s_min" inputmode="numeric" value="'+st.minMinutes+'"></div><div><label>Giorni a settimana (modo settimanale)</label><input type="number" id="s_goal" inputmode="numeric" value="'+st.weekGoal+'"></div></div>'
+   +'<div class="row"><button class="btn ghost" data-action="closeModal">Chiudi</button><button class="btn pri" data-action="saveSettings">Salva</button></div>'
+   +'<div class="sec">DATI</div><div class="g2"><button class="btn" data-action="exportData">Esporta</button><button class="btn" data-action="importData">Importa</button></div>'
+   +'<input type="file" id="imp" accept=".json,application/json" style="display:none">'
+   +(deferredInstall?'<div class="row"><button class="btn" data-action="install">📲 Installa l\'app</button></div>':'')
+   +'<div class="row"><button class="btn danger" data-action="resetAll">Cancella tutto e ricomincia</button></div>');
+  $('#imp').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=async()=>{try{const o=migrate(JSON.parse(r.result));if(!o||!Array.isArray(o.sessions))throw 0;const ok=await askConfirm('Importare i dati?','I dati attuali verranno sostituiti.','Importa',true);if(!ok)return;S=o;save();closeModal();render();toast('Dati importati');}catch(err){toast('File non valido');}};
+    r.readAsText(f);
+  });
+}
+function saveSettings(){
+  const m=Math.round(num($('#s_min').value)),g=Math.round(num($('#s_goal').value));
+  if(!(m>=1&&m<=240)||!(g>=1&&g<=7)){toast('Minuti 1-240, giorni 1-7');return;}
+  S.settings.minMinutes=m;S.settings.weekGoal=g;if(draft&&draft.mode)S.settings.mode=draft.mode;
+  save();closeModal();render();toast('Salvato ✓');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yoga-quest-backup.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+// ---------- events ----------
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-action]');if(!el)return;
+  const a=el.dataset.action;
+  switch(a){
+   case 'startApp':startApp();break;
+   case 'closeModal':closeModal();break;
+   case 'cfYes':cfAnswer(true);break;
+   case 'cfNo':cfAnswer(false);break;
+   case 'openTimer':timerSetup();break;
+   case 'pickDur':draft.dur=+el.dataset.d;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
+   case 'pickType':draft.type=el.dataset.t;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
+   case 'startTimer':startTimer();break;
+   case 'timerPause':timerPause();break;
+   case 'timerEnd':timerEnd();break;
+   case 'timerResume':timerResume();break;
+   case 'timerSave':timerSave();break;
+   case 'timerDiscard':timerDiscard();break;
+   case 'timerClose':endTimerUI();break;
+   case 'openAdd':addModal();break;
+   case 'saveAdd':saveAdd();break;
+   case 'openSettings':settingsModal();break;
+   case 'pickMode':draft={mode:el.dataset.m};el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
+   case 'saveSettings':saveSettings();break;
+   case 'exportData':exportData();break;
+   case 'importData':$('#imp').click();break;
+   case 'selLvl':selLvl=+el.dataset.i;render();break;
+   case 'delSession':{const ok=await askConfirm('Eliminare la sessione?','Il conteggio verrà ricalcolato.','Elimina',true);if(ok){S.sessions=S.sessions.filter(s=>s.id!==el.dataset.id);save();render();}break;}
+   case 'resetAll':{const ok=await askConfirm('Cancellare tutto?','Sessioni e impostazioni verranno eliminate. Non si può annullare.','Cancella',true);if(ok){S=null;try{localStorage.removeItem(KEY);}catch(e){}closeModal();render();}break;}
+   case 'install':{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;closeModal();render();}break;}
+  }
+});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&!tm&&!$('#modal').innerHTML)render();});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+setInterval(()=>{if(S&&!tm&&!$('#modal').innerHTML&&lastDay!==todayStr()){lastDay=todayStr();render();}},60000);
+loadTm();
+if(S&&tm){document.body.classList.add('lock');renderTimer();if(!tm.finished&&!tm.ending){startTick();if(!tm.pausedAt)lockScreen();}}
+else{tm=null;render();}
+</script>
+</body>
+</html>
